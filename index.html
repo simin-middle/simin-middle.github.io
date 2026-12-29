@@ -151,7 +151,7 @@ input,textarea,select{touch-action:auto;-webkit-user-select:auto;user-select:aut
 <main>
   <form class="login" id="login">
     <div class="hero"><h1>중등부 출석부</h1><p>담임 선생님과 관리자용</p><div class="seal" aria-hidden="true"><i class="on" style="--a:-9deg;--w:.15s">시간</i><i class="on" style="--a:6deg;--w:.35s">노트</i><i class="on" style="--a:-4deg;--w:.55s">QT</i><i>집중</i><i>BEST</i></div></div>
-    <div class="card"><label for="who">반</label><select id="who"></select>
+    <div class="card"><label for="who">반</label><select id="who" required></select>
     <label for="pin">비밀번호 6자리</label><input id="pin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" required><div id="kp" hidden></div>
     <button class="main" id="go">들어가기</button></div>
   </form>
@@ -404,7 +404,7 @@ window.onbeforeunload=function(e){if(S.dirty||qn()){e.preventDefault();return ''
 function sunday(){var d=new Date(Date.now()+324e5).toISOString().slice(0,10);return shift(d,-new Date(d+'T00:00:00Z').getUTCDay())}
 function classes(r){
   var w=$('who'),v=w.value;BOOT=r;S.admin=r.admin;
-  w.innerHTML=r.classes.map(function(c){return '<option value="'+esc(c.cls)+'">'+esc(c.cls+' '+c.teacher+' 선생님')+'</option>'}).join('')+'<option>'+esc(r.admin)+'</option>';
+  w.innerHTML='<option value="" disabled selected hidden>반을 골라주세요</option>'+r.classes.map(function(c){return '<option value="'+esc(c.cls)+'">'+esc(c.cls+' '+c.teacher+' 선생님')+'</option>'}).join('')+'<option>'+esc(r.admin)+'</option>';
   if(v)w.value=v;
 }
 function start(){
