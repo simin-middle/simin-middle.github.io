@@ -137,13 +137,14 @@ button.nm{min-height:40px;padding:0;border:0;background:none;text-align:left}
 body:not(.out) .msg{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));z-index:3;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);min-height:0;margin:0;padding:11px 20px;border-radius:24px;background:rgba(23,33,30,.92);color:#fff;font-weight:500;text-align:center}
 body:not(.out) .msg:empty{visibility:hidden}
 .todo::before{content:"";display:inline-block;width:7px;height:7px;margin:0 6px 1px 0;border-radius:50%;background:var(--y)}
-#ed p{margin-bottom:14px;font-weight:600}
-#edv{grid-column:1/-1;width:100%;height:48px;padding:0 14px;border:1px solid #c5d0cb;border-radius:8px;font-size:16px;text-align:center}
-#ed #ede{grid-column:1/-1;margin:0;font-size:13px;font-weight:400;color:var(--r)}#ede:empty{display:none}
+#ed p,#pc p{margin-bottom:14px;font-weight:600}
+#edv,#pcv{grid-column:1/-1;width:100%;height:48px;padding:0 14px;border:1px solid #c5d0cb;border-radius:8px;font-size:16px;text-align:center}
+#ed #ede,#pc #pce{grid-column:1/-1;margin:0;font-size:13px;font-weight:400;color:var(--r)}#ede:empty,#pce:empty{display:none}
 #edx{grid-column:1/-1;color:var(--m)}/* 보라 색 맞춤 */.hero p,.top small,.date small,.top .link{color:#f3eaf9}.date{border-color:#9b80b8}.seal i{color:#e6d8f0;border-color:#b39bcb}.seal .on{color:#4b3566;box-shadow:inset 0 0 0 3px var(--y),inset 0 0 0 4px #4b3566}.main:active{background:#66497f}dialog .sub{color:#66497f}dialog::backdrop{background:rgba(37,27,46,.5)}.gr .on,.lg .on{background:#e5d9f1;color:#53376f}.gr button{border-color:#c9bdd4}.gr button:active{background:#d3c1e5}.lg em{float:right;font-style:normal}.md{font-size:22px;line-height:1}.ad{color:#8062a0;font-weight:600}.ch{color:#554b5d}.card select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%237a5a99' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M2 2l5 5 5-5'/%3E%3C/svg%3E")}
 /* 아이폰 홈 화면 앱: 페이지가 조금도 안 움직이면 입력 칸을 눌러도 키보드가 안 뜰 수 있어서 살짝 움직이게 둠 */
 input,textarea,select{touch-action:auto;-webkit-user-select:auto;user-select:auto}
 @media(display-mode:standalone){html{overflow:visible;overflow-x:clip}main,.out main{min-height:calc(100vh + 2px)}}
+.pw{display:block;margin:14px auto 0;color:var(--m);font-weight:500}
 #kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:-6px 0 14px}#kp button{height:50px;border:0;border-radius:8px;background:var(--l);color:#4b3566;font-size:21px;font-weight:600}#kp button:active{background:#d3c1e5}
 </style>
 </head>
@@ -166,6 +167,7 @@ input,textarea,select{touch-action:auto;-webkit-user-select:auto;user-select:aut
 <div class="bar" id="bar" hidden><div><button class="main" id="save"></button></div></div>
 <dialog id="wh" aria-label="출석 명단"></dialog><dialog id="ask" aria-labelledby="askt"><p id="askt"></p><form method="dialog"><button class="main sub" id="askn" value=""></button><button class="main" id="asky" value="y"></button></form></dialog>
 <dialog id="ed" aria-labelledby="edt"><p id="edt">이름 고치기</p><form id="edf"><input id="edv" maxlength="20" autocomplete="off" aria-label="이름"><p id="ede" role="alert"></p><button type="button" class="main sub" id="edn">취소</button><button class="main">고치기</button><button type="button" class="link" id="edx">새친구 추가 취소</button></form></dialog>
+<dialog id="pc" aria-labelledby="pct"><p id="pct">새 비밀번호 (숫자 6자리)</p><form id="pcf"><input id="pcv" inputmode="numeric" maxlength="6" autocomplete="off" aria-labelledby="pct"><p id="pce" role="alert"></p><button type="button" class="main sub" id="pcn">취소</button><button class="main">바꾸기</button></form></dialog>
 <script>
 // 저장과 불러오기는 구글 시트에 붙은 Apps Script 가 함. 비밀번호가 맞아야 학생 정보가 옴
 var API='https://script.google.com/macros/s/AKfycbyeb-Yf3RJxLPxKyyPL8mM971r5pw_pPS3CSNdg-bjXZNj205cliRmpZDtiJWweDZrk/exec';
@@ -229,6 +231,7 @@ function draw(){
     h+='<button class="t add'+(s.memo?' has':'')+'" data-n="'+i+'" aria-label="'+esc(s.name)+' 비고 쓰기">'+PEN+'</button><textarea class="memo'+(s.memo||s.open?' open':'')+'" rows="1" maxlength="500" data-m="'+i+'" aria-label="'+esc(s.name)+' 비고" placeholder="기도제목, 특이사항, 결석 사유">'+esc(s.memo)+'</textarea></div>';
   });
   h+='<div class="st nf"><input id="nw" maxlength="20" autocomplete="off" placeholder="새친구 이름" aria-label="새친구 이름" value="'+esc(S.nw||'')+'"><button class="t" data-f="1">추가</button></div>';
+  if(S.who!==S.admin)h+='<button class="link pw" id="pw">비밀번호 바꾸기</button>';
   $('body').innerHTML=h;
   document.querySelectorAll('.memo').forEach(grow);foot();
 }
@@ -333,6 +336,7 @@ $('body').onclick=function(e){
   var b=e.target.closest('button');if(!b||S.busy)return;var d=b.dataset;
   if(d.w)return who(+d.w);if(d.t){var g=$('pg');return g.scrollTo({left:d.t*(g.clientWidth+16),behavior:'smooth'})}
   if(d.f)return addNew();
+  if(b.id==='pw'){$('pcv').value='';$('pce').textContent='';return $('pc').showModal()}
   if(d.e)return edit(+d.e);
   if(d.n){
     var q=S.data.students[d.n],m=$('body').querySelector('[data-m="'+d.n+'"]');
@@ -383,6 +387,14 @@ $('save').onclick=function(){
     S.data.ver=r.ver;S.data.students.forEach(function(s,i){s.id=r.ids[i];delete s.was});S.dirty=false;if(!r.only)S.data.saved=true;if(!r.only&&late())S.data.students.forEach(function(s){s.here=s.here||0});draw();say(r.only?'고친 이름을 저장했어요.':$('date').firstChild.data+' 출석을 저장했어요.');
     google.script.run.withFailureHandler(function(){}).syncSheets(S.who,S.pin); // 시트 표는 뒤에서 정리
   },'저장하는 중…');
+};
+// 담임이 자기 반 비밀번호 바꾸기
+$('pcn').onclick=function(){$('pc').close()};
+$('pcf').onsubmit=function(e){
+  e.preventDefault();var v=$('pcv').value.trim();
+  if(!/^[0-9]{6}$/.test(v)){$('pce').textContent='숫자 6자리로 적어주세요.';return}
+  $('pc').close();
+  call('changePin',[S.who,S.pin,v],function(){S.pin=v;keep();say('비밀번호를 바꿨어요')},'바꾸는 중…');
 };
 $('prev').onclick=function(){leave(function(){open_(S.cls,shift(S.date,-7))})};
 $('next').onclick=function(){leave(function(){open_(S.cls,shift(S.date,7))})};
