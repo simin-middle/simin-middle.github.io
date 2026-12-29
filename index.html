@@ -165,7 +165,7 @@ input,textarea,select{touch-action:auto;-webkit-user-select:auto;user-select:aut
   <p class="ch"><i aria-hidden="true"></i>서울시민교회 중등부</p>
 </main>
 <div class="bar" id="bar" hidden><div><button class="main" id="save"></button></div></div>
-<dialog id="wh" aria-label="출석 명단"></dialog><dialog id="ask" aria-labelledby="askt"><p id="askt"></p><form method="dialog"><button class="main sub" id="askn" value=""></button><button class="main" id="asky" value="y"></button></form></dialog>
+<dialog id="wh" aria-label="출석 명단"></dialog><dialog id="ask" aria-labelledby="askt"><p id="askt"></p><form method="dialog"><button class="main sub" id="askn" value="n"></button><button class="main" id="asky" value="y"></button></form></dialog>
 <dialog id="ed" aria-labelledby="edt"><p id="edt">이름 고치기</p><form id="edf"><input id="edv" maxlength="20" autocomplete="off" aria-label="이름"><p id="ede" role="alert"></p><button type="button" class="main sub" id="edn">취소</button><button class="main">고치기</button><button type="button" class="link" id="edx">새친구 추가 취소</button></form></dialog>
 <dialog id="pc" aria-labelledby="pct"><p id="pct">새 비밀번호 (숫자 6자리)</p><form id="pcf"><input id="pcv" inputmode="numeric" maxlength="6" autocomplete="off" aria-labelledby="pct"><p id="pce" role="alert"></p><button type="button" class="main sub" id="pcn">취소</button><button class="main">바꾸기</button></form></dialog>
 <script>
@@ -198,7 +198,7 @@ function call(fn,args,ok,busyText){
 }
 function lock(){document.querySelectorAll('.memo').forEach(function(m){m.readOnly=S.busy});$('go').disabled=$('save').disabled=S.busy;$('prev').disabled=S.busy;$('next').disabled=S.busy||S.date>=S.max}
 function shift(d,n){var x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)}
-function ask(t,y,n,ok,no){var d=$('ask');$('askt').textContent=t;$('asky').textContent=y;$('askn').textContent=n;d.returnValue='';d.onclose=function(){d.returnValue?ok():no&&no()};d.showModal()}
+function ask(t,y,n,ok,no){var d=$('ask');$('askt').textContent=t;$('asky').textContent=y;$('askn').textContent=n;d.returnValue='';d.onclose=function(){d.returnValue==='y'?ok():no&&no()};d.showModal()}
 function leave(go){S.dirty?ask('저장하지 않은 체크가 있어요.\n그냥 나갈까요?','나가기','취소',go):go()}
 function store(v){try{v===null?localStorage.removeItem('jd'):localStorage.setItem('jd',v)}catch(e){}}
 
@@ -240,14 +240,14 @@ function grow(m){m.style.height='auto';m.style.height=Math.max(38,m.scrollHeight
 function late(){return new Date(Date.now()+324e5).toISOString().slice(0,13)>=S.date+'T13'}
 function foot(){
   var n=S.data.students.filter(function(s){return s.here}).length;
-  $('save').textContent=only()?'고친 이름 저장':'출석 '+n+(left()?'명 · 미정 '+left()+'명'+(late()?'은 결석으로 저장':' 저장'):' / '+S.data.students.length+'명 저장');
+  $('save').textContent=only()?'고친 이름 저장':undo()?'입력 취소하기':'출석 '+n+(left()?'명 · 미정 '+left()+'명'+(late()?'은 결석으로 저장':' 저장'):' / '+S.data.students.length+'명 저장');
   $('state').className=S.dirty?'todo':'';$('state').textContent=S.dirty?'저장을 눌러주세요':S.data.saved?(left()?'미정은 오후 1시에 결석이 돼요':'저장된 기록이에요'):'아직 입력 안 했어요';
 }
 function list(){
   var t=0,n=0,h='';
   function row(i,a,b,all,here,no){return '<button class="cr'+(i<0?' al':'')+'" data-w="'+i+'"><span>'+a+'</span><span>'+esc(b)+'</span><span>'+all+'</span>'+(no?'<span class="no" aria-label="미입력"></span><span></span>':'<em>'+here+'</em><span>'+(all?Math.round(here/all*100):0)+'%</span>')+'</button>'}
   S.data.week.forEach(function(x,i){t+=x.total;n+=x.here;h+=row(i,x.cls,x.teacher,x.total,x.here,!x.saved)});
-  return '<div class="cr hd"><span>반</span><span>담임</span><span>재적</span><span>출석</span><span>출석률</span></div>'+h+row(-1,'전체','',t,n);
+  return '<div class="cr hd"><span>반</span><span>담임</span><span>재적</span><span>출석</span><span>출석률</span></div>'+h+row(-1,'전체','',t,n,!S.data.week.some(function(x){return x.saved}));
 }
 function summary(){
   frame();var h='',m='',c=0;
@@ -293,17 +293,18 @@ function qn(){return QF||Object.keys(Q).length}
 function qsay(t){if($('qs'))$('qs').textContent=t}
 function tap(g,j){
   var c=S.data.week[g],v=c.names[j],k=c.cls+'|'+S.date;
-  if(!c.saved){c.saved=c.nw=true;c.names.forEach(function(x){x[2]=late()?0:1})}
-  v[1]=v[1]?0:1;v[2]=0;
+  if(!c.saved){c.saved=true;c.names.forEach(function(x){x[2]=late()?0:1})}
+  v[1]=v[1]?0:1;v[2]=v[1]||late()?0:1;
   (Q[k]=Q[k]||{})[v[3]]=v[1];
   c.here=c.names.filter(function(x){return x[1]}).length;
-  if(c.nw&&!c.here&&!QF){c.saved=c.nw=false;c.names.forEach(function(x){x[2]=0});delete Q[k]} // 잘못 눌렀다가 바로 되돌린 경우
+  // 출석을 다 취소했고 도장·비고도 없으면 입력 안 한 반으로 되돌아감(시트에서도 같은 규칙)
+  if(!c.here&&!c.stamps&&!c.memos.length&&(late()||c.names.every(function(x){return x[2]}))){c.saved=false;c.names.forEach(function(x){x[2]=0})}
   S.ch=1;paint();$('ls').innerHTML=list();clearTimeout(QT);QN=0;
   if(qn()){qsay('저장 중…');QT=setTimeout(push,700)}else qsay('');
 }
 function push(){
   clearTimeout(QT);var q=Q,ks=Object.keys(q);if(QF||!ks.length)return;
-  Q={};QF=1;S.data&&S.data.week&&S.data.week.forEach(function(c){c.nw=false});
+  Q={};QF=1;
   google.script.run.withSuccessHandler(function(){
     QF=0;QN=0;if(qn())return push();
     qsay('저장됨');google.script.run.withFailureHandler(function(){}).syncSheets(S.who,S.pin);
@@ -376,15 +377,29 @@ $('body').oninput=function(e){
   if(m.dataset.m===undefined)return;
   S.data.students[m.dataset.m].memo=m.value;S.dirty=true;say('');grow(m);foot();
 };
+// 출석도 도장도 비고도 하나도 없음
+function bare(){return S.data.students.every(function(s){return !s.here&&!s.ontime&&!s.note&&!s.qt&&!s.focus&&!s.best&&!(s.memo||'').trim()})}
+function undo(){return S.data.saved&&bare()&&left()===S.data.students.length}
 $('save').onclick=function(){
-  if(left()===S.data.students.length&&!only())return say('아직 아무도 체크하지 않았어요.',1);
+  var st=S.data.students;
+  if(only()||undo())return save();
+  if(left()===st.length)return say(bare()?'아직 아무도 체크하지 않았어요.':'출석을 한 명 이상 체크해주세요.',1);
+  if(bare()&&(late()||!left()))return ask('출석한 학생이 없어요.\n어떻게 할까요?','미입력으로','전원 결석',function(){
+    st.forEach(function(s){s.here=null});
+    if(S.data.saved)return save();
+    S.dirty=st.some(function(s){return s.was||!s.id});draw();
+  },function(){if($('ask').returnValue==='n')save()});
+  save();
+};
+function save(){
   call('saveClass',[S.who,S.pin,S.cls,S.date,S.data.students,S.data.ver],function(r){
     if(r.conflict){
       ask('그 사이에 다른 분이 이 반을 저장했어요.\n어떻게 할까요?','불러오기','내 체크 두기',function(){S.data=r.data;S.dirty=false;draw()},
         function(){S.data.ver=r.data.ver;say('저장을 한 번 더 누르면 내 체크로 바뀌어요.',1)});
       return;
     }
-    S.data.ver=r.ver;S.data.students.forEach(function(s,i){s.id=r.ids[i];delete s.was});S.dirty=false;if(!r.only)S.data.saved=true;if(!r.only&&late())S.data.students.forEach(function(s){s.here=s.here||0});draw();say(r.only?'고친 이름을 저장했어요.':$('date').firstChild.data+' 출석을 저장했어요.');
+    S.data.ver=r.ver;S.data.students.forEach(function(s,i){s.id=r.ids[i];delete s.was});S.dirty=false;
+    if(r.clear){S.data.saved=false;draw();say('입력을 취소했어요.')}else{if(!r.only)S.data.saved=true;if(!r.only&&late())S.data.students.forEach(function(s){s.here=s.here||0});draw();say(r.only?'고친 이름을 저장했어요.':$('date').firstChild.data+' 출석을 저장했어요.')}
     google.script.run.withFailureHandler(function(){}).syncSheets(S.who,S.pin); // 시트 표는 뒤에서 정리
   },'저장하는 중…');
 };
