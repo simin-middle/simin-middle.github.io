@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>키보드 테스트</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="키보드 테스트">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>body{font:17px sans-serif;margin:16px}label{display:block;margin:14px 0 4px;font-weight:bold}input,textarea,#e{font:17px sans-serif;width:90%;padding:10px;border:1px solid #888}button{font:17px sans-serif;padding:10px}pre{white-space:pre-wrap;font-size:13px;background:#eee;padding:8px}</style>
+</head>
+<body>
+<b id="mode"></b><div>진짜 비밀번호는 넣지 마세요. 아무 글자나 눌러보면 돼요.</div>
+<label>1. 보통 칸</label><input id="a">
+<label>2. 숫자 비밀번호 칸</label><input id="b" type="password" inputmode="numeric" autocomplete="off">
+<label>3. 숫자 칸</label><input id="c" type="tel">
+<label>4. 여러 줄 칸</label><textarea id="d" rows="1"></textarea>
+<label>5. 글상자</label><div id="e" contenteditable="true"></div>
+<label>6. 입력 창</label><button id="f">눌러서 창 띄우기</button>
+<pre id="log"></pre>
+<script>
+var $=function(i){return document.getElementById(i)},L=[];
+function log(t){L.push(t);$('log').textContent=L.slice(-14).join('\n')}
+$('mode').textContent=navigator.standalone?'앱처럼 열림 (맞음)':'브라우저로 열림 (홈 화면에 추가해서 열어주세요)';
+log((navigator.userAgent.match(/OS [\d_]+/)||[''])[0]+' / 화면 '+innerHeight);
+['a','b','c','d','e'].forEach(function(i,n){
+  ['touchend','focus','input'].forEach(function(k){$(i).addEventListener(k,function(){log((n+1)+'번 '+{touchend:'누름',focus:'커서 잡힘',input:'글자 들어감'}[k])})})});
+$('f').onclick=function(){var v=prompt('아무거나 적어보세요');log('6번 '+(v?'글자 들어감':'빈칸'))};
+visualViewport.addEventListener('resize',function(){log('키보드 '+(visualViewport.height<innerHeight-100||visualViewport.height<screen.height-250?'올라옴':'내려감')+' '+Math.round(visualViewport.height))});
+</script>
+</body>
+</html>
