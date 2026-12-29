@@ -6,8 +6,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#8062a0">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="중등부 출석부">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -144,6 +142,7 @@ body:not(.out) .msg:empty{visibility:hidden}
 /* 아이폰 홈 화면 앱: 페이지가 조금도 안 움직이면 입력 칸을 눌러도 키보드가 안 뜰 수 있어서 살짝 움직이게 둠 */
 input,textarea,select{touch-action:auto;-webkit-user-select:auto;user-select:auto}
 @media(display-mode:standalone){html{overflow:visible;overflow-x:clip}main,.out main{min-height:calc(100vh + 2px)}}
+#tip{margin:16px 0 0;font-size:13px;color:var(--m);text-align:center}
 </style>
 </head>
 <body class="out">
@@ -152,7 +151,7 @@ input,textarea,select{touch-action:auto;-webkit-user-select:auto;user-select:aut
     <div class="hero"><h1>중등부 출석부</h1><p>담임 선생님과 관리자용</p><div class="seal" aria-hidden="true"><i class="on" style="--a:-9deg;--w:.15s">시간</i><i class="on" style="--a:6deg;--w:.35s">노트</i><i class="on" style="--a:-4deg;--w:.55s">QT</i><i>집중</i><i>BEST</i></div></div>
     <div class="card"><label for="who">반</label><select id="who"></select>
     <label for="pin">비밀번호 6자리</label><input id="pin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" required>
-    <button class="main" id="go">들어가기</button></div>
+    <button class="main" id="go">들어가기</button><p id="tip" hidden>키보드가 안 뜨면 이 아이콘을 지우고 다시 추가해주세요. 추가할 때 '웹 앱으로 열기'를 끄면 됩니다.</p></div>
   </form>
   <section id="app" hidden>
     <div class="head"><div class="top"><div><h1 id="title"></h1><small id="tch"></small></div><button class="link" id="out"></button></div>
@@ -427,6 +426,7 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden&&S.m
 document.addEventListener('touchend',function(e){
   var t=e.target;if(t.matches&&t.matches('input,textarea')&&document.activeElement!==t&&(navigator.standalone||matchMedia('(display-mode:standalone)').matches))t.focus();
 });
+$('tip').hidden=!navigator.standalone; // 아이폰에서 앱처럼 열렸을 때만 보임
 boot();
 </script>
 </body>
