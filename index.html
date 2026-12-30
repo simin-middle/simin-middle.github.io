@@ -196,8 +196,15 @@ function call(fn,args,ok,busyText){
   if(S.busy)return;S.busy=true;say(busyText||'불러오는 중…');lock();
   google.script.run
     .withSuccessHandler(function(r){S.busy=false;say('');ok(r);lock()})
-    .withFailureHandler(function(e){S.busy=false;say((e&&e.message||'연결이 안 됐어요. 다시 눌러주세요.').replace(/^(Error: )+/,''),1);lock()})
+    .withFailureHandler(function(e){S.busy=false;if(old(e))return lock();say((e&&e.message||'연결이 안 됐어요. 다시 눌러주세요.').replace(/^(Error: )+/,''),1);lock()})
     [fn].apply(null,args);
+}
+// 다른 분이 비밀번호를 바꿨으면 로그인 화면으로 보냄. 저장 안 한 체크가 있으면 그대로 둠
+function old(e){
+  if(!/비밀번호가 맞지/.test(e&&e.message)||S.dirty)return false;
+  if(!S.data){store(null);return false}
+  Q={};QA=null;S.ch=0;document.querySelectorAll('dialog[open]').forEach(function(d){d.close()});
+  quit();say('비밀번호가 바뀌었어요. 새 비밀번호로 들어와 주세요.',1);return true;
 }
 function lock(){document.querySelectorAll('.memo').forEach(function(m){m.readOnly=S.busy});$('go').disabled=$('save').disabled=S.busy;$('prev').disabled=S.busy;$('next').disabled=S.busy||S.date>=S.max}
 function shift(d,n){var x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10)}
@@ -262,7 +269,7 @@ function summary(){
   h='<div class="tabs" role="tablist">'+['출석','특이사항'+(c?' '+c:''),'누적 도장'].map(function(v,i){return '<button role="tab" data-t="'+i+'">'+v+'</button>'}).join('')+'</div><div class="pg" id="pg"><section><div class="box" id="ls">'+list()+'</div></section><section><div class="box">'+(m||'<div class="nt no">이번 주에 적힌 내용이 없어요.</div>')+'</div></section><section><div class="box"><table><tr><th>순위</th><th class="l">이름</th><th class="l">반</th><th>'+(S.date===S.max?'이번 주':'그 주')+'</th><th>누적</th></tr>';
   S.data.ranking.slice().sort(function(a,b){return a.rank-b.rank}).forEach(function(r){
     h+='<tr><td><span class="rk'+(r.rank<4?' md':'')+'">'+(!r.stamps?'':r.rank<4?['🥇','🥈','🥉'][r.rank-1]:r.rank+'등')+'</span></td><td class="l">'+esc(r.name)+'</td><td class="l">'+esc(r.cls)+'</td><td class="ad">'+(r.add?'+'+r.add:'')+'</td><td><b>'+r.stamps+'</b></td></tr>'});
-  $('body').innerHTML=h+'</table></div></section></div>';
+  $('body').innerHTML=h+'</table></div></section></div><button class="link pw" id="pw">관리자 비밀번호 바꾸기</button>';
   var p=$('pg'),ro=new ResizeObserver(fit);[].forEach.call(p.children,function(x){ro.observe(x)});
   p.scrollLeft=S.tab*(p.clientWidth+16);tab(S.tab);
   p.onscroll=function(){var i=Math.round(p.scrollLeft/(p.clientWidth+16));if(i!==S.tab)tab(i)};
@@ -312,8 +319,8 @@ function push(){
     QF=0;QN=0;if(qn())return push();
     qsay('저장됨');google.script.run.withFailureHandler(function(){}).syncSheets(S.who,S.pin);
     var a=QA;QA=null;if(a){say('');a()}
-  }).withFailureHandler(function(){
-    QF=0;ks.forEach(function(k){Q[k]=Object.assign(q[k],Q[k])});
+  }).withFailureHandler(function(e){
+    QF=0;if(old(e))return;ks.forEach(function(k){Q[k]=Object.assign(q[k],Q[k])});
     if(++QN<4){QT=setTimeout(push,2000);return qsay('다시 저장하는 중…')}
     QA=null;qsay('저장 안 됨');say('저장이 안 됐어요. 인터넷을 확인하고 다시 눌러주세요.',1);
   }).quickSave(S.pin,ks.map(function(k){return k.split('|').concat([q[k]])}));
@@ -340,7 +347,7 @@ $('body').onclick=function(e){
   var b=e.target.closest('button');if(!b||S.busy)return;var d=b.dataset;
   if(d.w)return who(+d.w);if(d.t){var g=$('pg');return g.scrollTo({left:d.t*(g.clientWidth+16),behavior:'smooth'})}
   if(d.f)return addNew();
-  if(b.id==='pw'){$('pcv').value='';$('pce').textContent='';return $('pc').showModal()}
+  if(b.id==='pw'){$('pct').textContent=(S.who===S.admin?'새 관리자 비밀번호':'새 비밀번호')+' (숫자 6자리)';$('pcv').value='';$('pce').textContent='';return $('pc').showModal()}
   if(d.e)return edit(+d.e);
   if(d.n){
     var q=S.data.students[d.n],m=$('body').querySelector('[data-m="'+d.n+'"]');
@@ -406,13 +413,13 @@ function save(){
     google.script.run.withFailureHandler(function(){}).syncSheets(S.who,S.pin); // 시트 표는 뒤에서 정리
   },'저장하는 중…');
 };
-// 담임이 자기 반 비밀번호 바꾸기
+// 담임은 자기 반, 관리자는 관리자 비밀번호 바꾸기
 $('pcn').onclick=function(){$('pc').close()};
 $('pcf').onsubmit=function(e){
   e.preventDefault();var v=$('pcv').value.trim();
   if(!/^[0-9]{6}$/.test(v)){$('pce').textContent='숫자 6자리로 적어주세요.';return}
   $('pc').close();
-  call('changePin',[S.who,S.pin,v],function(){S.pin=v;keep();say('비밀번호를 바꿨어요')},'바꾸는 중…');
+  (function go(){if(!hold(go))call('changePin',[S.who,S.pin,v],function(){S.pin=v;keep();say(S.who===S.admin?'비밀번호를 바꿨어요. 같이 쓰는 분들께도 알려주세요.':'비밀번호를 바꿨어요')},'바꾸는 중…')})();
 };
 $('prev').onclick=function(){leave(function(){open_(S.cls,shift(S.date,-7))})};
 $('next').onclick=function(){leave(function(){open_(S.cls,shift(S.date,7))})};
@@ -422,6 +429,9 @@ $('out').onclick=function(){
 function out(){
   if(hold(out))return;
   if(S.who===S.admin&&S.cls)return open_('',S.date);
+  quit();
+}
+function quit(){
   store(null);S.pin='';S.cls='';S.data=null;S.dirty=false;$('body').innerHTML='';$('pin').value='';$('app').hidden=true;$('bar').hidden=true;document.querySelector('main').className='';$('login').hidden=false;document.body.className='out';say('');
 };
 function enter(){S.tab=0;open_(S.who===S.admin?'':S.who,S.max)}
@@ -459,7 +469,7 @@ document.addEventListener('visibilitychange',function(){
   if(sunday()!==S.max)return location.reload();
   if($('app').hidden||!S.data||Date.now()-(S.back||0)<1e4)return;S.back=Date.now();
   var d=S.date,c=S.cls,k=JSON.stringify(S.data);
-  var run=google.script.run.withFailureHandler(function(){}).withSuccessHandler(function(r){
+  var run=google.script.run.withFailureHandler(function(e){if(!S.busy&&!qn()&&S.cls===c&&S.date===d)old(e)}).withSuccessHandler(function(r){
     if(S.dirty||S.busy||qn()||S.nw||S.cls!==c||S.date!==d||$('app').hidden||document.querySelector('dialog[open]')||JSON.stringify(S.data)!==k||/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))return;
     S.data=r;var y=scrollY;c?draw():summary();scrollTo(0,y);
   });
