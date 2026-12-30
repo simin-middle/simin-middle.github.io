@@ -187,6 +187,7 @@ var $=function(i){return document.getElementById(i)};
 var S={who:'',pin:'',cls:'',date:'',max:'',admin:'',classes:[],data:null,dirty:false,busy:false};
 // [저장 이름, 칸에 쓰는 이름, 읽어주기용 이름]
 var ITEMS=[['here','출석','출석'],['ontime','시간','예배 늦지 않기'],['note','노트','말씀노트'],['qt','QT','QT'],['focus','집중','예배 집중러'],['best','BEST','BEST 말씀노트']];
+function sir(t){return t+(/님$/.test(t)?'':' 선생님')} // '강도사님'처럼 호칭이 있으면 그대로
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function say(t,e){var m=$('msg');clearTimeout(say.t);m.textContent=t||'';m.className='msg'+(e?' err':'');if(t&&!S.busy&&!$('app').hidden)say.t=setTimeout(function(){m.textContent=''},e?4000:2500)}
 function call(fn,args,ok,busyText){
@@ -209,7 +210,7 @@ function frame(){
   $('login').hidden=true;$('app').hidden=false;document.body.className='';
   var p=S.date.split('-');$('date').innerHTML=(+p[1])+'월 '+['첫','둘','셋','넷','다섯'][Math.ceil(p[2]/7)-1]+'째 주 주일<small>('+(+p[1])+'/'+(+p[2])+')</small>';
   $('title').textContent=S.cls?S.cls.replace('-','학년 ')+'반':'전체 현황';
-  var c=BOOT.classes.filter(function(x){return x.cls===S.cls})[0];$('tch').textContent=c&&c.teacher?c.teacher+' 선생님':'';
+  var c=BOOT.classes.filter(function(x){return x.cls===S.cls})[0];$('tch').textContent=c&&c.teacher?sir(c.teacher):'';
   $('out').textContent=S.who===S.admin&&S.cls?'전체 현황':'나가기';
   $('bar').hidden=!S.cls;document.querySelector('main').className=S.cls?'wide':'';lock();
 }
@@ -246,7 +247,7 @@ function foot(){
 function list(){
   var t=0,n=0,h='';
   function row(i,a,b,all,here,no){return '<button class="cr'+(i<0?' al':'')+'" data-w="'+i+'"><span>'+a+'</span><span>'+esc(b)+'</span><span>'+all+'</span>'+(no?'<span class="no" aria-label="미입력"></span><span></span>':'<em>'+here+'</em><span>'+(all?Math.round(here/all*100):0)+'%</span>')+'</button>'}
-  S.data.week.forEach(function(x,i){t+=x.total;n+=x.here;h+=row(i,x.cls,x.teacher,x.total,x.here,!x.saved)});
+  S.data.week.forEach(function(x,i){t+=x.total;n+=x.here;h+=row(i,x.cls,x.teacher.split(' ')[0],x.total,x.here,!x.saved)});
   return '<div class="cr hd"><span>반</span><span>담임</span><span>재적</span><span>출석</span><span>출석률</span></div>'+h+row(-1,'전체','',t,n,!S.data.week.some(function(x){return x.saved}));
 }
 function summary(){
@@ -275,7 +276,7 @@ function who(i){
   var w=S.data.week,x=w[i],d=$('wh');
   function grid(c){var k=c.names.length,g=w.indexOf(c);return '<div class="gr" style="--n:'+(!x||k===6?6:k===5?5:4)+'">'+c.names.map(function(v,j){return '<button data-g="'+g+'" data-j="'+j+'"></button>'}).join('')+'</div>'}
   var h=x?grid(x):w.map(function(c){return '<div class="wc">'+c.cls+' '+esc(c.teacher)+'<small data-n="'+w.indexOf(c)+'"></small></div>'+grid(c)}).join('');
-  d.innerHTML='<div class="wt"><span>'+(x?x.cls.replace('-','학년 ')+'반<small>'+esc(x.teacher)+' 선생님 · <span data-n="'+i+'"></span></small>':'전체 출석')+'</span><button class="link" data-x="1">닫기</button></div>'+h+'<div class="lg"><span><i class="on"></i>출석</span><span id="lu"><i class="un"></i>미정</span><em id="qs"></em></div>'+(x?'<button class="main" data-c="'+x.cls+'">도장 · 비고 입력하기</button>':'');
+  d.innerHTML='<div class="wt"><span>'+(x?x.cls.replace('-','학년 ')+'반<small>'+esc(sir(x.teacher))+' · <span data-n="'+i+'"></span></small>':'전체 출석')+'</span><button class="link" data-x="1">닫기</button></div>'+h+'<div class="lg"><span><i class="on"></i>출석</span><span id="lu"><i class="un"></i>미정</span><em id="qs"></em></div>'+(x?'<button class="main" data-c="'+x.cls+'">도장 · 비고 입력하기</button>':'');
   paint();d.showModal();d.scrollTop=0;
 }
 function paint(){
@@ -431,7 +432,7 @@ window.onbeforeunload=function(e){if(S.dirty||qn()){e.preventDefault();return ''
 function sunday(){var d=new Date(Date.now()+324e5).toISOString().slice(0,10);return shift(d,-new Date(d+'T00:00:00Z').getUTCDay())}
 function classes(r){
   var w=$('who'),v=w.value;BOOT=r;S.admin=r.admin;
-  w.innerHTML='<option value="" disabled selected hidden>반을 골라주세요</option>'+r.classes.map(function(c){return '<option value="'+esc(c.cls)+'">'+esc(c.cls+' '+c.teacher+' 선생님')+'</option>'}).join('')+'<option>'+esc(r.admin)+'</option>';
+  w.innerHTML='<option value="" disabled selected hidden>반을 골라주세요</option>'+r.classes.map(function(c){return '<option value="'+esc(c.cls)+'">'+esc(c.cls+' '+sir(c.teacher))+'</option>'}).join('')+'<option>'+esc(r.admin)+'</option>';
   if(v)w.value=v;
 }
 function start(){
