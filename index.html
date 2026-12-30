@@ -255,9 +255,8 @@ function left(){return S.data.students.filter(function(s){return s.here===null})
 function grow(m){m.style.height='auto';m.style.height=Math.max(38,m.scrollHeight+2)+'px'}
 function late(){return new Date(Date.now()+324e5).toISOString().slice(0,13)>=S.date+'T13'}
 function foot(){
-  var n=S.data.students.filter(function(s){return s.here}).length;
-  $('save').textContent=only()?'고친 이름 저장':undo()?'입력 취소하기':'출석 '+n+(left()?'명 · 미정 '+left()+'명'+(late()?'은 결석으로 저장':' 저장'):' / '+S.data.students.length+'명 저장');
-  $('state').className=S.dirty?'todo':'';$('state').textContent=S.dirty?'저장을 눌러주세요':S.data.saved?(left()?'미정은 오후 1시에 결석이 돼요':'저장된 기록이에요'):'아직 입력 안 했어요';
+  $('save').textContent=undo()?'입력 취소하기':'저장하기';
+  $('state').className=S.dirty?'todo':'';$('state').textContent=S.dirty?(late()&&left()&&!only()&&!undo()?'저장하면 미정 '+left()+'명은 결석이 돼요':'저장을 눌러주세요'):S.data.saved?(left()?'미정은 오후 1시에 결석이 돼요':'저장된 기록이에요'):'아직 입력 안 했어요';
 }
 function list(){
   var t=0,n=0,h='';
