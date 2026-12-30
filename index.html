@@ -56,7 +56,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,.memo:focus-visibl
 .row{display:flex;justify-content:space-between;align-items:center;padding:0 4px;color:var(--m);font-size:13px}
 /* 출석 줄 */
 .wide{max-width:900px}
-.st{display:grid;grid-template-columns:104px 60px 14px repeat(5,48px) minmax(160px,1fr);gap:2px;align-items:center;padding:3px 12px;background:#fff;border:solid var(--b);border-width:0 1px 1px}
+.st{display:grid;grid-template-columns:104px 60px 14px repeat(4,56px) minmax(160px,1fr);gap:2px;align-items:center;padding:3px 12px;background:#fff;border:solid var(--b);border-width:0 1px 1px}
 .st:last-child{border-radius:0 0 10px 10px}
 .th{position:sticky;top:0;z-index:1;border-top-width:1px;border-radius:10px 10px 0 0;padding-top:7px;padding-bottom:7px;font-size:12px;font-weight:600;color:var(--m);text-align:center;letter-spacing:-.3px}
 .nm{font-size:16px;font-weight:600;white-space:nowrap;letter-spacing:-.3px}.nm small{display:block;color:var(--g);font-size:11px;line-height:1.1}
@@ -76,14 +76,15 @@ button:focus-visible,select:focus-visible,input:focus-visible,.memo:focus-visibl
 @media(max-width:760px){
 main{padding-left:8px;padding-right:8px}
 .head{margin-left:-8px;margin-right:-8px}
-.st{grid-template-columns:minmax(54px,1fr) 46px 6px repeat(5,35px) 30px;padding-left:10px;padding-right:6px}
+.st{grid-template-columns:minmax(54px,1fr) 46px 6px repeat(4,46px) 30px;padding-left:10px;padding-right:6px}
 .st.nf{padding-right:10px}
 .nm{font-size:15px}
 .th .mm{visibility:hidden}
 .t.add{display:grid}
 .memo{display:none;grid-column:1/-1;margin:2px 0 5px}.memo.open{display:block}
 }
-@media(max-width:370px){.st{grid-template-columns:minmax(50px,1fr) 42px 4px repeat(5,32px) 28px;padding-left:8px;padding-right:4px}.nm{font-size:14px}}
+@media(max-width:370px){.st{grid-template-columns:minmax(50px,1fr) 42px 4px repeat(4,43px) 28px;padding-left:8px;padding-right:4px}.nm{font-size:14px}}
+@media(max-width:345px){.st{grid-template-columns:minmax(50px,1fr) 42px 2px repeat(4,35px) 26px}.th{font-size:10px}}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:2;background:#fff;border-top:1px solid var(--b);padding:9px 16px calc(9px + env(safe-area-inset-bottom))}
 .bar div{max-width:868px;margin:0 auto}
 .msg{min-height:22px;margin:10px 4px 0;font-size:14px}.err{color:var(--r)}
@@ -123,7 +124,7 @@ dialog .sub{background:var(--l);color:var(--d)}dialog .sub:active{background:var
 /* 도장 그림, 이름 고치기 */
 .hero{padding:max(7vh,36px) 24px max(5vh,30px)}
 .seal{display:flex;justify-content:center;gap:9px;margin-top:26px}
-.seal i{width:50px;height:50px;display:grid;place-items:center;border-radius:50%;font-style:normal;font-size:13px;font-weight:700;letter-spacing:-.3px;color:#8fb0a4;border:1.5px dashed #54796d}
+.seal i{width:50px;height:50px;display:grid;place-items:center;border-radius:50%;font-style:normal;font-size:13px;line-height:1.2;text-align:center;font-weight:700;letter-spacing:-.3px;color:#8fb0a4;border:1.5px dashed #54796d}
 .seal .on{color:var(--d);background:var(--y);border:0;box-shadow:inset 0 0 0 3px var(--y),inset 0 0 0 4px var(--d);transform:rotate(var(--a));animation:st .3s cubic-bezier(.2,.8,.3,1) var(--w) backwards}
 .hit b{animation:st .2s cubic-bezier(.2,.8,.3,1)}
 @keyframes st{from{opacity:0;transform:scale(1.7) rotate(var(--a,0deg))}}
@@ -151,7 +152,7 @@ input,textarea,select{touch-action:auto;-webkit-user-select:auto;user-select:aut
 <body class="out">
 <main>
   <form class="login" id="login">
-    <div class="hero"><h1>중등부 출석부</h1><p>담임 선생님과 관리자용</p><div class="seal" aria-hidden="true"><i class="on" style="--a:-9deg;--w:.15s">시간</i><i class="on" style="--a:6deg;--w:.35s">노트</i><i class="on" style="--a:-4deg;--w:.55s">QT</i><i>집중</i><i>BEST</i></div></div>
+    <div class="hero"><h1>중등부 출석부</h1><p>담임 선생님과 관리자용</p><div class="seal" aria-hidden="true"><i class="on" style="--a:-9deg;--w:.15s">예배<br>시간</i><i class="on" style="--a:6deg;--w:.35s">말씀<br>노트</i><i class="on" style="--a:-4deg;--w:.55s">Q.T.</i><i>기타</i></div></div>
     <div class="card"><label for="who">반</label><select id="who" required></select>
     <label for="pin">비밀번호 6자리</label><input id="pin" type="password" inputmode="numeric" maxlength="12" autocomplete="off" required><div id="kp" hidden></div>
     <button class="main" id="go">들어가기</button></div>
@@ -186,7 +187,8 @@ var BOOT={classes:[]};
 var $=function(i){return document.getElementById(i)};
 var S={who:'',pin:'',cls:'',date:'',max:'',admin:'',classes:[],data:null,dirty:false,busy:false};
 // [저장 이름, 칸에 쓰는 이름, 읽어주기용 이름]
-var ITEMS=[['here','출석','출석'],['ontime','시간','예배 늦지 않기'],['note','노트','말씀노트'],['qt','QT','QT'],['focus','집중','예배 집중러'],['best','BEST','BEST 말씀노트']];
+var CNT={qt:1,etc:1}; // 누를 때마다 1→2→3→0 으로 세는 도장
+var ITEMS=[['here','출석','출석'],['ontime','예배시간','예배시간'],['note','말씀노트','말씀노트'],['qt','Q.T.','Q.T.'],['etc','기타','기타']];
 function sir(t){return t+(/님$/.test(t)?'':' 선생님')} // '강도사님'처럼 호칭이 있으면 그대로
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function say(t,e){var m=$('msg');clearTimeout(say.t);m.textContent=t||'';m.className='msg'+(e?' err':'');if(t&&!S.busy&&!$('app').hidden)say.t=setTimeout(function(){m.textContent=''},e?4000:2500)}
@@ -227,8 +229,8 @@ function draw(){
     ITEMS.forEach(function(t){
       var on=!!s[t[0]],c='',txt=t[1];
       if(t[0]==='here'){if(s.here===null){c=' un';txt='미정'}else if(!s.here){c=' no';txt='결석'}}
-      else txt=t[0]==='qt'?s.qt||'':on?OK:'';
-      h+='<button class="t'+c+'" data-i="'+i+'" data-k="'+t[0]+'" aria-label="'+esc(s.name)+' '+t[2]+(c===' un'?' 미정':t[0]==='qt'?' 도장 '+s.qt+'개':'')+'" aria-pressed="'+on+'"><b>'+txt+'</b></button>'+(t[0]==='here'?'<span class="dv"></span>':'')});
+      else txt=CNT[t[0]]?s[t[0]]||'':on?OK:'';
+      h+='<button class="t'+c+'" data-i="'+i+'" data-k="'+t[0]+'" aria-label="'+esc(s.name)+' '+t[2]+(c===' un'?' 미정':CNT[t[0]]?' 도장 '+(s[t[0]]||0)+'개':'')+'" aria-pressed="'+on+'"><b>'+txt+'</b></button>'+(t[0]==='here'?'<span class="dv"></span>':'')});
     h+='<button class="t add'+(s.memo?' has':'')+'" data-n="'+i+'" aria-label="'+esc(s.name)+' 비고 쓰기">'+PEN+'</button><textarea class="memo'+(s.memo||s.open?' open':'')+'" rows="1" maxlength="500" data-m="'+i+'" aria-label="'+esc(s.name)+' 비고" placeholder="기도제목, 특이사항, 결석 사유">'+esc(s.memo)+'</textarea></div>';
   });
   h+='<div class="st nf"><input id="nw" maxlength="20" autocomplete="off" placeholder="새친구 이름" aria-label="새친구 이름" value="'+esc(S.nw||'')+'"><button class="t" data-f="1">추가</button></div>';
@@ -346,7 +348,7 @@ $('body').onclick=function(e){
     if(q.open){grow(m);m.focus()}return;
   }
   if(d.all)S.data.students.forEach(function(s){s.here=1});
-  else{var s=S.data.students[d.i];s[d.k]=d.k==='qt'?(s.qt+1)%4:d.k==='here'&&s.here===0?null:s[d.k]?0:1}
+  else{var s=S.data.students[d.i];s[d.k]=CNT[d.k]?((s[d.k]||0)+1)%4:d.k==='here'&&s.here===0?null:s[d.k]?0:1}
   S.dirty=true;say('');var y=scrollY;draw();scrollTo(0,y);
   var f=d.all?'[data-all]':'[data-i="'+d.i+'"][data-k="'+d.k+'"]';f=$('body').querySelector(f);f.focus({preventScroll:true});if(d.k&&s[d.k])f.classList.add('hit');
 };
@@ -355,7 +357,7 @@ function bad(v,i){return !v||/^[=+@-]/.test(v)?'이름을 적어주세요.':S.da
 function addNew(){
   if(S.busy)return;
   var v=(S.nw||'').trim(),e=bad(v,-1);if(e){say(e,1);return $('nw').focus()}
-  S.data.students.push({id:'',name:v,isNew:true,here:1,ontime:0,note:0,qt:0,focus:0,best:0,memo:''});
+  S.data.students.push({id:'',name:v,isNew:true,here:1,ontime:0,note:0,qt:0,etc:0,memo:''});
   S.nw='';changed(v+' 새친구를 추가했어요.');
 }
 function changed(t){S.dirty=true;var y=scrollY;draw();scrollTo(0,y);say(t)}
@@ -371,7 +373,7 @@ function edit(i){
   };
 }
 // 출석은 아직이고 이름만 고친 상태
-function only(){return !S.data.saved&&S.data.students.some(function(s){return s.was})&&S.data.students.every(function(s){return s.here===null&&!s.ontime&&!s.note&&!s.qt&&!s.focus&&!s.best&&!s.memo})}
+function only(){return !S.data.saved&&S.data.students.some(function(s){return s.was})&&S.data.students.every(function(s){return s.here===null&&!s.ontime&&!s.note&&!s.qt&&!s.etc&&!s.memo})}
 $('body').onkeydown=function(e){if(e.target.id==='nw'&&e.key==='Enter'&&!e.isComposing)addNew()};
 $('body').oninput=function(e){
   var m=e.target;if(m.id==='nw'){S.nw=m.value;return}
@@ -379,7 +381,7 @@ $('body').oninput=function(e){
   S.data.students[m.dataset.m].memo=m.value;S.dirty=true;say('');grow(m);foot();
 };
 // 출석도 도장도 비고도 하나도 없음
-function bare(){return S.data.students.every(function(s){return !s.here&&!s.ontime&&!s.note&&!s.qt&&!s.focus&&!s.best&&!(s.memo||'').trim()})}
+function bare(){return S.data.students.every(function(s){return !s.here&&!s.ontime&&!s.note&&!s.qt&&!s.etc&&!(s.memo||'').trim()})}
 function undo(){return S.data.saved&&bare()&&left()===S.data.students.length}
 $('save').onclick=function(){
   var st=S.data.students;
