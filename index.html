@@ -451,7 +451,18 @@ function boot(){
   }).getClasses();
 }
 // 홈 화면 앱은 며칠 뒤에도 그대로 떠 있을 수 있어서, 새 주일이 됐으면 새로 엶
-document.addEventListener('visibilitychange',function(){if(!document.hidden&&S.max&&sunday()!==S.max&&!S.dirty&&!S.busy&&!qn())location.reload()});
+// 다른 앱에 갔다 돌아오면 최신 내용을 조용히 한 번 받음. 저장 안 한 게 있거나 받는 사이에 뭔가 눌렀으면 그대로 둠
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden||!S.max||S.dirty||S.busy||qn())return;
+  if(sunday()!==S.max)return location.reload();
+  if($('app').hidden||!S.data||Date.now()-(S.back||0)<1e4)return;S.back=Date.now();
+  var d=S.date,c=S.cls,k=JSON.stringify(S.data);
+  var run=google.script.run.withFailureHandler(function(){}).withSuccessHandler(function(r){
+    if(S.dirty||S.busy||qn()||S.nw||S.cls!==c||S.date!==d||$('app').hidden||document.querySelector('dialog[open]')||JSON.stringify(S.data)!==k||/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName))return;
+    S.data=r;var y=scrollY;c?draw():summary();scrollTo(0,y);
+  });
+  c?run.loadClass(S.who,S.pin,c,d):run.loadSummary(S.pin,d);
+});
 // 홈 화면 앱에서 칸을 눌렀는데 커서가 안 잡히면 직접 잡아 줌
 document.addEventListener('touchend',function(e){
   var t=e.target;if(t.matches&&t.matches('input,textarea')&&document.activeElement!==t&&(navigator.standalone||matchMedia('(display-mode:standalone)').matches))t.focus();
